@@ -14,7 +14,10 @@ fi
 # Set VISUAL to be the same as EDITOR
 export VISUAL="$EDITOR"
 
-export TERM=xterm-256color
+# Keep kitty's own TERM inside kitty; fall back for SSH and unset TERM
+if [[ -z $TERM || ( $TERM == (xterm-kitty|kitty) && -z $KITTY_WINDOW_ID ) ]]; then
+  export TERM=xterm-256color
+fi
 
 if command -v bat >/dev/null 2>&1; then
   export MANPAGER="bat -l man -p"
@@ -46,6 +49,9 @@ setopt numeric_glob_sort     # Logical numeric sorting
 # Terminal & Shell Options
 setopt interactive_comments       # Allow inline comments (#) in interactive shell
 [[ -t 0 ]] && stty stop undef     # Disable Ctrl+S terminal freeze
+
+# Fedora's /etc/profile.d/PackageKit.sh handler costs ~1.2s per typo
+# unfunction command_not_found_handler 2>/dev/null
 
 if (( $+commands[dircolors] )); then
   eval "$(dircolors -b)"
@@ -99,6 +105,6 @@ source <(fzf --zsh)
 eval "$(zoxide init --cmd cd zsh)"
 eval "$(starship init zsh)"
 
-[[ -o interactive && $SHLVL -eq 1 ]] && [[ -x /usr/bin/fastfetch ]] && fastfetch
+[[ -o interactive && -t 1 && $SHLVL -eq 2 && -x /usr/bin/fastfetch ]] && fastfetch
 
 # zprof

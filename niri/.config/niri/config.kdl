@@ -230,7 +230,7 @@ window-rule {
 	clip-to-geometry true
 
     draw-border-with-background false
-    
+
     background-effect {
         xray true
         blur true
@@ -497,6 +497,7 @@ binds {
 
     // OCR
     Mod+Shift+T { spawn-sh "$HOME/.config/niri/ocr.sh"; }
+    Mod+Shift+G { spawn-sh "$HOME/.config/niri/lens.sh"; }
 	
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here
@@ -553,8 +554,8 @@ debug {
 // spawn-at-startup "/usr/libexec/kf6/polkit-kde-authentication-agent-1"
 // spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1"
 
-spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
-spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
+// spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
+// spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
 
 spawn-at-startup "noctalia"
 

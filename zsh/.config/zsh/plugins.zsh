@@ -1,11 +1,9 @@
-# =========================================================
-# Plugins — git + source, no manager
+# Plugins
 # =========================================================
 
 export ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 ZPLUGINDIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"
 ZCOMPLETIONS="${ZPLUGINDIR:h}/completions"
-OMZDIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/omz"
 mkdir -p "$ZPLUGINDIR" "$ZCOMPLETIONS" "$ZSH_CACHE_DIR/completions"
 autoload -Uz is-at-least
 
@@ -25,23 +23,6 @@ _zplugin_load() {
   fi
 }
 
-_zplugin_omz() {
-  local name=$1 kind=${2:-plugin} file
-  if [[ ! -d "$OMZDIR" ]]; then
-    echo "Installing oh-my-zsh (shallow)..." >&2
-    git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh "$OMZDIR" \
-      || { echo "ERROR: failed to clone ohmyzsh" >&2; return 1; }
-  fi
-  ZSH="$OMZDIR"
-  if [[ $kind == lib ]]; then
-    file="$OMZDIR/lib/$name.zsh"
-  else
-    file="$OMZDIR/plugins/$name/$name.plugin.zsh"
-  fi
-  [[ -f $file ]] || { echo "ERROR: missing $file" >&2; return 1; }
-  source "$file"
-}
-
 zplugin-update() {
   local dir
   for dir in "$ZPLUGINDIR"/*(N/) "$OMZDIR"; do
@@ -53,21 +34,26 @@ zplugin-update() {
 
 # --- completions first: fpath, then compinit ---------------------
 _zplugin_load zsh-users zsh-completions
-fpath=("$ZCOMPLETIONS" "$ZSH_CACHE_DIR/completions" $fpath)
+fpath=("$ZCOMPLETIONS" "$ZSH_CACHE_DIR/completions" /usr/share/zsh/vendor-completions $fpath)
 autoload -Uz compinit
 compinit -d "$ZSH_CACHE_DIR/zcompdump"
+
+# Completions Fedora doesn't ship. Generate into $ZSH_CACHE_DIR/completions
+# (already on fpath), once per tool upgrade:
+#   opencode --completions zsh        > "$ZSH_CACHE_DIR/completions/_opencode"
+#   starship completions zsh          > "$ZSH_CACHE_DIR/completions/_starship"
+#   warp-cli generate-completions zsh > "$ZSH_CACHE_DIR/completions/_warp-cli"
+#   lazygit completion zsh            > "$ZSH_CACHE_DIR/completions/_lazygit"
+#   herdr completion zsh              > "$ZSH_CACHE_DIR/completions/_herdr"
+#   fnm completions --shell=zsh       > "$ZSH_CACHE_DIR/completions/_fnm"
+# docker comes from /usr/share/zsh/vendor-completions/_docker (no generation).
+# aws has no zsh file; bridge the AWS completer instead:
+#   autoload -Uz bashcompinit && bashcompinit && complete -C aws_completer aws
+# No completion available: lazydocker. Bun ships its own (_bun in local.zsh).
 
 # --- plugins ------------------------------------------------------
 _zplugin_load zsh-users zsh-autosuggestions
 _zplugin_load zsh-users zsh-history-substring-search
-
-# --- oh-my-zsh pieces ---------------------------------------------
-_zplugin_omz git lib        # git_current_branch, needed by the aliases below
-_zplugin_omz git
-_zplugin_omz sudo
-_zplugin_omz command-not-found
-_zplugin_omz aws
-_zplugin_omz docker
 
 # --- completion UI, then highlighting last ------------------------
 _zplugin_load Aloxaf fzf-tab

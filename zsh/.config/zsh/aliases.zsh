@@ -1,5 +1,6 @@
 # Functions
-#####################################
+# =========================================================
+
 # IP address lookup
 alias whatismyip="whatsmyip"
 function whatsmyip () {
@@ -87,15 +88,24 @@ function y() {
 	command rm -f -- "$tmp"
 }
 
+# Render markdown to a self-contained HTML page and open it
 function md() {
-  local name=$(basename "$1") 
-  pandoc "$1" > "/tmp/$name.html"
-  xdg-open "/tmp/$name.html"
+  (( $# == 1 )) || { print -ru2 -- "usage: md <file.md>"; return 2 }
+  [[ -r $1 ]] || { print -ru2 -- "md: cannot read $1"; return 1 }
+
+  local out
+  out=$(mktemp --suffix=.html "${TMPDIR:-/tmp}/md.XXXXXX") || return 1
+
+  pandoc --standalone --embed-resources \
+         --resource-path="${1:A:h}:." \
+         --metadata title="${1:t}" \
+         "$1" > "$out" || { print -ru2 -- "md: pandoc failed"; command rm -f "$out"; return 1 }
+
+  xdg-open "$out"
 }
 
-##########################################
 # Aliases
-##########################################
+# =========================================================
 
 unalias which 2>/dev/null
     
@@ -186,13 +196,37 @@ alias untar='tar -xvf'
 alias unbz2='tar -xvjf'
 alias ungz='tar -xvzf'
 
+# Git Aliases
+alias ga='git add'
+alias gaa='git add --all'
+alias gc='git commit --verbose'
+alias gcm='git commit --verbose -m'
+alias gca='git commit --verbose --amend --no-edit'
+alias gu='git reset --soft HEAD~1'
+alias gf='git fetch'
+alias gp='git push'
+alias gpf='git push --force-with-lease --force-if-includes'
+alias gpl='git pull --ff-only'
+alias gco='git checkout'
+alias gb='git branch'
+alias gba='git branch --all -vv'
+alias gr='git remote -v'
+alias gd='git diff'
+alias gst='git status'
+alias gsb='git status -sb'
+alias gss='git show --stat'
+alias gl='git log --graph --oneline --decorate --all'
+alias gla='git log --stat --graph --decorate'
+alias glg='git log --graph --pretty="%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset"'
+alias glga='git log --graph --pretty="%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset" --all'
+alias glgd='git log --graph --pretty="%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ad) %C(bold blue)<%an>%Creset"'
+alias glgs='git log --graph --pretty="%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset" --stat'
+
 # Show all logs in /var/log
 alias logs="sudo find /var/log -type f -exec file {} \; | grep 'text' | cut -d' ' -f1 | sed -e's/:$//g' | grep -v '[0-9]$' | xargs tail -f"
 
 # SHA1
 alias sha1='openssl sha1'
-
-alias clickpaste='sleep 3; xdotool type "$(xclip -o -selection clipboard)"'
 
 #lazy
 alias lzg='lazygit'
@@ -200,6 +234,9 @@ alias lzd='lazydocker'
 
 #tldr
 alias tldrf='tldr --list | fzf --preview "tldr {1} --color=always" --preview-window=right,70% | xargs -r tldr'
+
+#Fedora
+alias pkgfind='dnf provides "*/bin/$(fc -ln -1 | awk "{print \$1}")"'
 
 #warp
 alias warpc='warp-cli -vv connect'

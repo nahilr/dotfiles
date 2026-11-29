@@ -32,3 +32,4 @@ path=(
 export PATH
 
 export T3CODE_TELEMETRY_ENABLED=false
+export DO_NOT_TRACK=1
