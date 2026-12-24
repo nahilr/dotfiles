@@ -53,7 +53,7 @@ compinit -d "$ZSH_CACHE_DIR/zcompdump"
 
 # --- plugins ------------------------------------------------------
 _zplugin_load zsh-users zsh-autosuggestions
-_zplugin_load zsh-users zsh-history-substring-search
+# _zplugin_load zsh-users zsh-history-substring-search
 
 # --- completion UI, then highlighting last ------------------------
 _zplugin_load Aloxaf fzf-tab

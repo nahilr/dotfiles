@@ -1,7 +1,65 @@
-format = "$character"
 add_newline = true
+command_timeout = 2000
+scan_timeout = 5000
+
+format = """
+$os$username$hostname: $directory$git_branch$git_status$git_commit$python
+$character
+"""
 
 [character]
 format = "$symbol "
 success_symbol = "[❯](bold green)"
 error_symbol = "[❯](bold red)"
+
+[os]
+format = '[$symbol](bold white)'
+disabled = false
+
+[os.symbols]
+Fedora = "󰣛 "
+Kali = "  "
+Alpine = " "
+Arch = " "
+Debian = " "
+Ubuntu = " "
+NixOS = " "
+Pop = " "
+Mint = "󰣭 "
+Linux = " "
+Macos = "󰀵 "
+Windows = "󰍲 "
+Android = " "
+Unknown = " "
+
+[username]
+style_user = "green bold"
+style_root = "red bold"
+format = "[$user]($style)"
+disabled = false
+show_always = true
+
+[hostname]
+ssh_only = false
+format = "[@$hostname](green bold)"
+disabled = false
+
+# truncation length works backwards (i.e., cwd > parent > parent ...)
+[directory]
+truncation_length = 5
+truncation_symbol = "…/"
+truncate_to_repo = false
+read_only = ' '
+
+[git_branch]
+truncation_length = 25
+truncation_symbol = ''
+
+[git_status]
+ahead = '⇡${count}'
+diverged = '⇕⇡${ahead_count}⇣${behind_count}'
+behind = '⇣${count}'
+staged = '[++\($count\)](green)'
+
+[git_commit]
+commit_hash_length = 4

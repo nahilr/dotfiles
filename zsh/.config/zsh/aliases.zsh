@@ -74,6 +74,11 @@ mkdirg() {
 	cd "$1"
 }
 
+# Interactively fuzzy-search tldr pages with a live preview (supports initial query)
+tldrf() {
+  tldr --list | fzf --query="$*" --preview "tldr {1} --color=always" --preview-window=right,70% | xargs -r tldr
+}
+
 #yazi -> y shell wrapper that provides the ability to change the current working directory when exiting Yazi.
 function y() {
 	local tmp cwd; tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
@@ -233,7 +238,7 @@ alias lzg='lazygit'
 alias lzd='lazydocker'
 
 #tldr
-alias tldrf='tldr --list | fzf --preview "tldr {1} --color=always" --preview-window=right,70% | xargs -r tldr'
+#alias tldrf='tldr --list | fzf --preview "tldr {1} --color=always" --preview-window=right,70% | xargs -r tldr'
 
 #Fedora
 alias pkgfind='dnf provides "*/bin/$(fc -ln -1 | awk "{print \$1}")"'

@@ -4,8 +4,8 @@ bindkey '^p' history-search-backward
 bindkey '^n' history-search-forward
 bindkey ' ' magic-space                           # do history expansion on space
 # History substring search provided by plugin
-bindkey '^[[A' history-substring-search-up
-bindkey '^[[B' history-substring-search-down
+# bindkey '^[[A' history-substring-search-up
+# bindkey '^[[B' history-substring-search-down
 
 # deleted text is added to the kill ring (clipboard), which allows us to paste it later with Ctrl + Y
 bindkey '^[w' kill-region						  # alt + w : Delete text between mark and cursor. 
